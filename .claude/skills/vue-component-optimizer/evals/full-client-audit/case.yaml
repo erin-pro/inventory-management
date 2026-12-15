@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: full-client-audit
+expected_outcome: |
+  A markdown report covering the whole client, ranked by impact, citing file:line, that identifies the duplicated formatDate helpers, the copy-pasted modal shell/CSS, index keys in Reports.vue, and the O(n^2)/lookup-in-loop hotspots, with concrete fixes and no source files modified.

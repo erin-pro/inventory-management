@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: shared-modal-base
+expected_outcome: |
+  A markdown report listing the 7 modal components, what markup/CSS/logic they share (overlay, header, close button, transitions, close()), the real differences between them, and a BaseModal API with slots/props plus one migrated example, without modifying source files.
