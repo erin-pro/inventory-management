@@ -27,6 +27,80 @@
         </div>
       </div>
 
+      <!-- Submitted restock orders (not affected by global filters) -->
+      <div v-if="restockOrders.length > 0" class="card">
+        <div class="card-header">
+          <h3 class="card-title">{{ t('restocking.submitted.title') }} ({{ restockOrders.length }})</h3>
+        </div>
+        <div v-if="restockError" class="error">{{ restockError }}</div>
+        <div class="table-container">
+          <table class="restock-table">
+            <thead>
+              <tr>
+                <th class="col-toggle"></th>
+                <th>{{ t('restocking.submitted.orderNumber') }}</th>
+                <th>{{ t('restocking.submitted.submitted') }}</th>
+                <th>{{ t('restocking.submitted.items') }}</th>
+                <th>{{ t('restocking.submitted.totalCost') }}</th>
+                <th>{{ t('restocking.submitted.leadTime') }}</th>
+                <th>{{ t('restocking.submitted.expectedDelivery') }}</th>
+                <th>{{ t('restocking.submitted.status') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template v-for="order in restockOrders" :key="order.id">
+                <tr>
+                  <td class="col-toggle">
+                    <button
+                      class="expand-btn"
+                      :aria-expanded="isExpanded(order.id)"
+                      :aria-label="t('restocking.submitted.toggle')"
+                      @click="toggleRestockOrder(order.id)"
+                    >{{ isExpanded(order.id) ? '\u25BE' : '\u25B8' }}</button>
+                  </td>
+                  <td><strong>{{ order.order_number }}</strong></td>
+                  <td>{{ formatDate(order.created_date) }}</td>
+                  <td>{{ t('orders.itemsCount', { count: order.items.length }) }}</td>
+                  <td><strong>{{ formatCurrency(order.total_cost, currentCurrency) }}</strong></td>
+                  <td>{{ t('restocking.days', { count: order.lead_time_days }) }}</td>
+                  <td>{{ formatDate(order.expected_delivery) }}</td>
+                  <td>
+                    <span class="badge info">{{ t(`status.${order.status.toLowerCase()}`) }}</span>
+                  </td>
+                </tr>
+                <tr v-if="isExpanded(order.id)" class="restock-lines-row">
+                  <td></td>
+                  <td colspan="7">
+                    <table class="restock-lines">
+                      <thead>
+                        <tr>
+                          <th>{{ t('restocking.table.sku') }}</th>
+                          <th>{{ t('restocking.table.name') }}</th>
+                          <th>{{ t('restocking.submitted.warehouse') }}</th>
+                          <th class="num">{{ t('restocking.submitted.quantity') }}</th>
+                          <th class="num">{{ t('restocking.submitted.lineTotal') }}</th>
+                          <th class="num">{{ t('restocking.submitted.leadTime') }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="line in order.items" :key="line.sku">
+                          <td>{{ line.sku }}</td>
+                          <td>{{ translateProductName(line.name) }}</td>
+                          <td>{{ translateWarehouse(line.warehouse) }}</td>
+                          <td class="num">{{ line.quantity.toLocaleString() }}</td>
+                          <td class="num">{{ formatCurrency(line.line_total, currentCurrency) }}</td>
+                          <td class="num">{{ t('restocking.days', { count: line.lead_time_days }) }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <h3 class="card-title">{{ t('orders.allOrders') }} ({{ orders.length }})</h3>
@@ -83,11 +157,12 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency } from '../utils/currency'
 
 export default {
   name: 'Orders',
   setup() {
-    const { t, currentCurrency, translateProductName, translateCustomerName } = useI18n()
+    const { t, currentCurrency, translateProductName, translateCustomerName, translateWarehouse } = useI18n()
 
     const currencySymbol = computed(() => {
       return currentCurrency.value === 'JPY' ? '¥' : '$'
@@ -95,6 +170,30 @@ export default {
     const loading = ref(true)
     const error = ref(null)
     const orders = ref([])
+
+    // Submitted restock orders (independent of the global filters)
+    const restockOrders = ref([])
+    const restockError = ref(null)
+    // Set of expanded order ids; replaced (not mutated) so the ref updates
+    const expandedRestockIds = ref(new Set())
+    const isExpanded = (id) => expandedRestockIds.value.has(id)
+    const toggleRestockOrder = (id) => {
+      const next = new Set(expandedRestockIds.value)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      expandedRestockIds.value = next
+    }
+
+    // Failure here must not block the main orders table, so it has its own error state
+    const loadRestockOrders = async () => {
+      try {
+        restockOrders.value = await api.getRestockOrders()
+        restockError.value = null
+      } catch (err) {
+        restockError.value = t('restocking.submitted.loadFailed') + ': ' + err.message
+        console.error('Restock orders load error:', err)
+      }
+    }
 
     // Use shared filters
     const {
@@ -144,6 +243,8 @@ export default {
     }
 
     const formatDate = (dateString) => {
+      // Guard against missing/invalid dates
+      if (isNaN(new Date(dateString).getTime())) return ''
       const { currentLocale } = useI18n()
       const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
       return new Date(dateString).toLocaleDateString(locale, {
@@ -153,7 +254,10 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
@@ -164,8 +268,15 @@ export default {
       getOrderStatusClass,
       formatDate,
       currencySymbol,
+      currentCurrency,
+      formatCurrency,
+      restockOrders,
+      restockError,
+      isExpanded,
+      toggleRestockOrder,
       translateProductName,
-      translateCustomerName
+      translateCustomerName,
+      translateWarehouse
     }
   }
 }
@@ -275,5 +386,35 @@ export default {
 .item-meta {
   font-size: 0.813rem;
   color: #64748b;
+}
+
+/* Submitted restock orders */
+.col-toggle {
+  width: 40px;
+}
+
+.expand-btn {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.expand-btn:hover {
+  color: #0f172a;
+}
+
+.restock-lines-row td {
+  background: #f8fafc;
+}
+
+.restock-lines {
+  width: 100%;
+}
+
+.restock-lines .num {
+  text-align: right;
 }
 </style>

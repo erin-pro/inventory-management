@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -129,6 +130,65 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restock order within a budget, prioritised by demand trend and shortfall',
+    budget: 'Budget',
+    budgetSlider: 'Restocking budget',
+    fullRestockCost: 'Full restock cost',
+    fullRestockHint: 'Budget needed to fund every shortfall',
+    howItWorks: 'Shortfall = forecasted demand + reorder point - on hand. Items are ranked by demand trend (increasing first), then by shortfall. The budget is filled in that order; the last item that fits may be partially filled, and any leftover budget can still fund cheaper lower-priority items.',
+    summary: {
+      budget: 'Budget',
+      recommendedSpend: 'Recommended Spend',
+      remaining: 'Remaining Budget',
+      itemsRecommended: 'Items Recommended'
+    },
+    recommendations: 'Recommended Restock',
+    noRecommendations: 'No items can be funded at this budget. Increase the budget to see recommendations.',
+    unfunded: 'Not Funded',
+    unfundedDescription: 'These items have a shortfall but the budget is exhausted.',
+    partial: 'partial',
+    placeOrder: 'Place Order',
+    placing: 'Placing order...',
+    orderPlaced: 'Order {orderNumber} submitted. Expected delivery: {date}.',
+    viewOrders: 'View in Orders',
+    orderFailed: 'Failed to place order',
+    loadFailed: 'Failed to load recommendations',
+    days: '{count} days',
+    table: {
+      sku: 'SKU',
+      name: 'Name',
+      warehouse: 'Warehouse',
+      trend: 'Trend',
+      onHand: 'On Hand',
+      shortfall: 'Shortfall',
+      quantity: 'Order Qty',
+      unitCost: 'Unit Cost',
+      lineTotal: 'Line Total',
+      leadTime: 'Lead Time',
+      costToFund: 'Cost to Fully Fund'
+    },
+    submitted: {
+      title: 'Submitted Restock Orders',
+      empty: 'No restock orders have been submitted yet.',
+      emptyLink: 'Plan a restock',
+      orderNumber: 'Order Number',
+      submitted: 'Submitted',
+      items: 'Items',
+      totalCost: 'Total Cost',
+      leadTime: 'Lead Time',
+      expectedDelivery: 'Expected Delivery',
+      status: 'Status',
+      warehouse: 'Warehouse',
+      quantity: 'Qty',
+      lineTotal: 'Line Total',
+      loadFailed: 'Failed to load submitted orders',
+      toggle: 'Show or hide items'
+    }
+  },
+
   // Finance/Spending
   finance: {
     title: 'Finance Dashboard',
@@ -200,6 +260,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: 'Submitted',
     delivered: 'Delivered',
     shipped: 'Shipped',
     processing: 'Processing',
@@ -309,6 +370,50 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Purchase Order Modal
+  purchaseOrder: {
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order Details',
+    orderId: 'Order ID',
+    sku: 'SKU',
+    itemName: 'Item',
+    shortfall: 'Shortfall',
+    units: 'units',
+    supplierName: 'Supplier Name',
+    supplierPlaceholder: 'Enter supplier name',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost (USD)',
+    expectedDelivery: 'Expected Delivery',
+    totalCost: 'Total Cost',
+    notes: 'Notes (optional)',
+    notesPlaceholder: 'Add any notes for this order...',
+    submit: 'Create Purchase Order',
+    submitting: 'Creating...',
+    poNumber: 'PO Number',
+    createdDate: 'Created',
+    statuses: {
+      pending: 'Pending',
+      ordered: 'Ordered',
+      shipped: 'Shipped',
+      in_transit: 'In Transit',
+      delivered: 'Delivered',
+      received: 'Received',
+      cancelled: 'Cancelled'
+    },
+    validation: {
+      supplierRequired: 'Supplier name is required',
+      quantityPositive: 'Quantity must be a whole number greater than 0',
+      unitCostPositive: 'Unit cost must be greater than 0',
+      dateRequired: 'Enter a valid delivery date',
+      datePast: 'Delivery date cannot be in the past'
+    },
+    errors: {
+      createFailed: 'Failed to create purchase order',
+      loadFailed: 'Failed to load purchase order',
+      notFound: 'No purchase order found for this item'
+    }
   },
 
   // Common
